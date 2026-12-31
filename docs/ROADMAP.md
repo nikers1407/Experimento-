@@ -2,7 +2,7 @@
 
 1. Android app shell (Kotlin + Jetpack Compose).
 2. Media import through Android Storage Access Framework.
-3. Frame extraction and video playback/decoding.
+3. Frame extraction and video playback/decoding; initial MediaProjection screen-capture service added, device validation pending.
 4. Classical image processing baseline (frame difference + coarse bounding box) — implemented; not semantic detection.
 5. Local ONNX model loading and inference.
 6. Basic IoU box association tracker — implemented; temporal smoothing remains pending.
