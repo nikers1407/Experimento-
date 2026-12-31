@@ -27,4 +27,8 @@ El proyecto se orienta al análisis de medios y datasets locales. No automatiza 
 
 ## Estado
 
-Estructura inicial y documentación. Los módulos de decodificación, detección, inferencia ONNX, tracking y overlay deben implementarse y probarse antes de considerar la app funcional.
+- Captura de pantalla mediante MediaProjection con autorización explícita del usuario: código inicial añadido.
+- Análisis clásico de diferencias entre fotogramas y asociación IoU: implementaciones base añadidas.
+- La captura actual solo calcula cambios visuales globales; **no reconoce enemigos ni clases de objetos** y no presenta todavía cajas en una capa flotante.
+- Inferencia ONNX, modelo entrenado, visualización de detecciones, integración completa de ajustes y pruebas en dispositivo siguen pendientes.
+- No se implementa movimiento de mira, inyección de toques, disparo ni automatización de controles de juegos.
