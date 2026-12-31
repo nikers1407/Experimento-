@@ -1,6 +1,7 @@
 package com.abelvision
 
 import android.net.Uri
+import android.app.Activity
 import android.content.Intent
 import android.media.projection.MediaProjectionManager
 import androidx.core.content.ContextCompat
@@ -25,6 +26,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -68,6 +70,20 @@ class VisionViewModel : ViewModel() {
 
 @Composable
 fun AbelVisionApp(vm: VisionViewModel = viewModel()) {
+    val context = LocalContext.current
+    val capturePermission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+            val serviceIntent = Intent(context, ScreenCaptureService::class.java).apply {
+                action = ScreenCaptureService.ACTION_START
+                putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, result.resultCode)
+                putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, result.data)
+            }
+            ContextCompat.startForegroundService(context, serviceIntent)
+            vm.status = "Captura de pantalla autorizada e iniciada."
+        } else {
+            vm.status = "Captura cancelada: no se concedió permiso."
+        }
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         vm.selectedVideo = uri
         vm.status = if (uri == null) "No se seleccionó ningún archivo." else "Archivo cargado. Motor de análisis listo para integrar."
@@ -89,6 +105,30 @@ fun AbelVisionApp(vm: VisionViewModel = viewModel()) {
                     }
                     Text(vm.selectedVideo?.lastPathSegment ?: "Ningún archivo seleccionado", color = Color.LightGray)
                     Text(vm.status, color = Color(0xFF65D6C2))
+                }
+            }
+        }
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF151E2A))) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("CAPTURA DE PANTALLA EN TIEMPO REAL", color = Color.White,
+                        style = MaterialTheme.typography.titleMedium)
+                    Text("Android pedirá autorización antes de capturar. Esta función analiza fotogramas; no mueve la mira ni genera toques.",
+                        color = Color.LightGray, style = MaterialTheme.typography.bodySmall)
+                    Button(onClick = {
+                        val manager = context.getSystemService(android.content.Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                        capturePermission.launch(manager.createScreenCaptureIntent())
+                    }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Autorizar e iniciar captura")
+                    }
+                    OutlinedButton(onClick = {
+                        context.startService(Intent(context, ScreenCaptureService::class.java).apply {
+                            action = ScreenCaptureService.ACTION_STOP
+                        })
+                        vm.status = "Solicitud de detener captura enviada."
+                    }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Detener captura")
+                    }
                 }
             }
         }
